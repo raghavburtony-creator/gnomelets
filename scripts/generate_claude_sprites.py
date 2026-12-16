@@ -116,8 +116,7 @@ def arm_shape(pose):
 
     if pose.startswith('drop'):
         n = int(pose[4:] or 0)
-        pts = r(-2, -1, 5, 5 + n) + r(-3, -1, 5 + n, 7 + n)
-        slit = (-3, 6 + n)
+        pts = r(-2, -1, 5, 6 + n)
     elif pose == 'up':
         pts = r(-2, -1, -3, 6) + r(-3, -1, -6, -4)
         slit = (-2, -6)
@@ -185,18 +184,13 @@ def draw_body(cv, bx, by, w, h):
 
 def draw_eye(cv, x, y, kind, side):
     if kind == 'open':
-        cv.rect(x, y, 3, 4, 'O')
-        cv.px(x, y, 'W')
+        cv.rect(x + 1, y, 2, 4, 'O')
     elif kind == 'look_r':
-        cv.rect(x + 1, y, 3, 4, 'O')
-        cv.px(x + 3, y, 'W')
+        cv.rect(x + 2, y, 2, 4, 'O')
     elif kind == 'up':
-        cv.rect(x, y - 1, 3, 4, 'O')
-        cv.px(x, y - 1, 'W')
-        cv.px(x + 1, y - 1, 'W')
+        cv.rect(x + 1, y - 1, 2, 4, 'O')
     elif kind == 'down':
-        cv.rect(x, y + 1, 3, 3, 'O')
-        cv.px(x, y + 2, 'W')
+        cv.rect(x + 1, y + 1, 2, 3, 'O')
     elif kind == 'wide':
         x0 = x - 1 if side == 'L' else x
         cv.rect(x0, y - 1, 4, 5, 'O')
@@ -222,11 +216,13 @@ def draw_face(cv, bx, by, w, h, eyes, mouth, blush):
     draw_eye(cv, rx, ey, eyes, 'R')
     c = bx + w // 2
     my = ey + 5
-    if blush:
+    if False:  # mascot has no blush
         col = blush if isinstance(blush, str) else 'P'
         cv.rect(lx - 2, ey + 4, 2, 1, col)
         cv.rect(rx + 3, ey + 4, 2, 1, col)
-    if mouth == 'smile':
+    if True:  # mascot has no mouth
+        pass
+    elif mouth == 'smile':
         for (x, y) in ((c - 2, my), (c + 1, my), (c - 1, my + 1), (c, my + 1)):
             cv.px(x, y, 'O')
     elif mouth == 'open':
@@ -240,21 +236,9 @@ def draw_face(cv, bx, by, w, h, eyes, mouth, blush):
 
 def draw_antenna(cv, bx, by, w, offs, glow):
     n = len(offs)
-    sx = bx + w // 2 - 1
-    for i, o in enumerate(offs):
-        y = by - 1 - i
-        cv.px(sx + o, y, 'O')
-        cv.px(sx + o + 1, y, 'O')
-    tx = sx + offs[-1]
+    tx = bx + w // 2 - 1 + offs[-1]
     ty = by - n - 2
-    tip = [(tx, ty), (tx + 1, ty), (tx, ty + 1), (tx + 1, ty + 1)]
-    col = 'G' if glow else 'S'
-    for (x, y) in tip:
-        cv.px(x, y, col)
-    cv.outline(tip)
-    if glow:
-        cv.px(tx, ty, 'W')
-    if glow == 2:
+    if False:  # no antenna light, so no glow sparkles
         for (x, y) in ((tx - 2, ty - 1), (tx + 3, ty - 1), (tx - 1, ty - 3), (tx + 2, ty - 3)):
             cv.px_empty(x, y, 'W')
 
